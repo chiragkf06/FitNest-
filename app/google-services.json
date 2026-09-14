@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "236201651014",
+    "project_id": "android-32c6f",
+    "storage_bucket": "android-32c6f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:236201651014:android:94b8712db44ada14d79347",
+        "android_client_info": {
+          "package_name": "com.example.fitnest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWhsCY4yw_q9sUIan8hS8mx709PPgF8oA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
