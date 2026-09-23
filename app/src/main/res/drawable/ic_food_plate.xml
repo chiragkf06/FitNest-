@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="260dp"
+    android:viewportWidth="360"
+    android:viewportHeight="260">
+    <!-- Clean, warm cafe tabletop background -->
+    <path
+        android:fillColor="#F1F5F2"
+        android:pathData="M0,0h360v260h-360z"/>
+    <!-- Subtle table pattern lines -->
+    <path
+        android:fillColor="#E2E8E4"
+        android:pathData="M0,60h360v2h-360z M0,130h360v2h-360z M0,200h360v2h-360z"/>
+    <!-- Plate Soft Shadow -->
+    <path
+        android:fillColor="#DCE3DE"
+        android:pathData="M180,134m-96,0a96,96 0,1,1 192,0a96,96 0,1,1 -192,0"/>
+    <!-- Outer Plate Ceramic Rim -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M180,130m-94,0a94,94 0,1,1 188,0a94,94 0,1,1 -188,0"/>
+    <!-- Inner Plate Rim Line -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E2E8F0"
+        android:strokeWidth="1.5"
+        android:pathData="M180,130m-80,0a80,80 0,1,1 160,0a80,80 0,1,1 -160,0"/>
+    <!-- Grilled Chicken Breast (Golden-brown seasoned slices) -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M135,92 C142,82 175,78 192,92 C204,104 198,126 176,132 C152,138 130,114 135,92 Z"/>
+    <!-- Grill marks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#78350F"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M148,88 L156,114 M162,86 L170,120 M176,92 L184,124"/>
+    <!-- Healthy Brown Rice Heap -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M188,118 C204,108 236,112 242,132 C248,154 222,166 200,162 C184,156 178,134 188,118 Z"/>
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M205,125a3,3 0 1,0 6,0a3,3 0 1,0 -6,0 M220,135a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"/>
+    <!-- Fresh Green Salad & Broccoli -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M122,128 C132,118 154,126 158,142 C164,158 144,174 128,168 C112,162 112,138 122,128 Z"/>
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M138,142 C146,135 158,144 156,156 C152,166 138,168 134,160 Z"/>
+    <!-- Cherry Tomato -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M162,148a9,9 0 1,0 18,0a9,9 0 1,0 -18,0"/>
+    <!-- Tomato shine -->
+    <path
+        android:fillColor="#FCA5A5"
+        android:pathData="M165,145a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0"/>
+</vector>
