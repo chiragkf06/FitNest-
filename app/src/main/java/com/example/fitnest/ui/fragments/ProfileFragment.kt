@@ -19,6 +19,7 @@ import com.example.fitnest.databinding.FragmentProfileBinding
 import com.example.fitnest.model.UserProfile
 import com.example.fitnest.ui.activities.AchievementsActivity
 import com.example.fitnest.ui.activities.ChallengesActivity
+import com.example.fitnest.ui.activities.EditProfileActivity
 import com.example.fitnest.ui.activities.ProgressActivity
 import com.example.fitnest.ui.activities.SettingsActivity
 import kotlinx.coroutines.launch
@@ -51,7 +52,11 @@ class ProfileFragment : Fragment() {
         }
 
         binding.tvProfileName.setOnClickListener {
-            showEditNameDialog()
+            startActivity(Intent(requireContext(), EditProfileActivity::class.java))
+        }
+
+        binding.btnEditProfile.setOnClickListener {
+            startActivity(Intent(requireContext(), EditProfileActivity::class.java))
         }
 
         binding.menuProgress.tvMenuTitle.text = "Progress"
@@ -81,9 +86,15 @@ class ProfileFragment : Fragment() {
         binding.menuHelp.tvMenuTitle.text = "Help & Support"
         binding.menuHelp.ivMenuIcon.setImageResource(R.drawable.ic_help)
         binding.menuHelp.root.setOnClickListener {
+            val versionName = try {
+                requireContext().packageManager
+                    .getPackageInfo(requireContext().packageName, 0).versionName ?: "1.0"
+            } catch (_: Exception) {
+                "1.0"
+            }
             AlertDialog.Builder(requireContext())
                 .setTitle("FitNest Support")
-                .setMessage("Need assistance with workouts, Firebase sync, or the AI Food Scanner?\n\nEmail: support@fitnest.app\nVersion: 1.0")
+                .setMessage("Need assistance with workouts, Firebase sync, or the AI Food Scanner?\n\nEmail: support@fitnest.app\nVersion: $versionName")
                 .setPositiveButton("OK", null)
                 .show()
         }
@@ -149,20 +160,28 @@ class ProfileFragment : Fragment() {
 
     private fun showEditMetricsDialog() {
         val profile = currentProfile ?: return
+        val isImperial = repo.session.isImperialUnits()
         val container = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(56, 24, 56, 8)
         }
 
+        val displayWeight = if (isImperial) profile.weightKg * 2.2046226 else profile.weightKg
+        val displayHeight = if (isImperial) profile.heightCm / 2.54 else profile.heightCm
+
         val etWeight = EditText(requireContext()).apply {
-            hint = "Weight (kg)"
+            hint = if (isImperial) "Weight (lbs)" else "Weight (kg)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(profile.weightKg.toString())
+            if (profile.weightKg > 0.0) {
+                setText(String.format(Locale.US, "%.1f", displayWeight))
+            }
         }
         val etHeight = EditText(requireContext()).apply {
-            hint = "Height (cm)"
+            hint = if (isImperial) "Height (in)" else "Height (cm)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(profile.heightCm.toString())
+            if (profile.heightCm > 0.0) {
+                setText(String.format(Locale.US, "%.1f", displayHeight))
+            }
         }
 
         container.addView(etWeight)
@@ -177,62 +196,23 @@ class ProfileFragment : Fragment() {
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val weight = etWeight.text.toString().toDoubleOrNull()
-                val height = etHeight.text.toString().toDoubleOrNull()
-                if (weight == null || weight !in 25.0..300.0) {
-                    etWeight.error = "Enter weight (25-300 kg)"
+                val enteredWeight = etWeight.text.toString().toDoubleOrNull()
+                val enteredHeight = etHeight.text.toString().toDoubleOrNull()
+                val weightKg = if (enteredWeight != null && isImperial) enteredWeight * 0.45359237 else enteredWeight
+                val heightCm = if (enteredHeight != null && isImperial) enteredHeight * 2.54 else enteredHeight
+                if (weightKg == null || weightKg !in 25.0..300.0) {
+                    etWeight.error = if (isImperial) "Enter weight (55-660 lbs)" else "Enter weight (25-300 kg)"
                     etWeight.requestFocus()
                     return@setOnClickListener
                 }
-                if (height == null || height !in 90.0..250.0) {
-                    etHeight.error = "Enter height (90-250 cm)"
+                if (heightCm == null || heightCm !in 90.0..250.0) {
+                    etHeight.error = if (isImperial) "Enter height (35-98 in)" else "Enter height (90-250 cm)"
                     etHeight.requestFocus()
                     return@setOnClickListener
                 }
                 dialog.dismiss()
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val updated = repo.updateBodyMetrics(weight, height)
-                    if (_binding == null || !isAdded) return@launch
-                    currentProfile = updated
-                    bindProfile(updated)
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun showEditNameDialog() {
-        val profile = currentProfile ?: return
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(56, 24, 56, 8)
-        }
-
-        val etName = EditText(requireContext()).apply {
-            hint = "Full Name"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
-            setText(profile.name)
-        }
-        container.addView(etName)
-
-        val dialog = AlertDialog.Builder(requireContext())
-            .setTitle("Edit Display Name")
-            .setView(container)
-            .setPositiveButton("Save", null)
-            .setNegativeButton("Cancel", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = etName.text.toString().trim()
-                if (name.length < 2) {
-                    etName.error = "Enter at least 2 characters"
-                    etName.requestFocus()
-                    return@setOnClickListener
-                }
-                dialog.dismiss()
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val updated = repo.updateProfileName(name)
+                    val updated = repo.updateBodyMetrics(weightKg, heightCm)
                     if (_binding == null || !isAdded) return@launch
                     currentProfile = updated
                     bindProfile(updated)
